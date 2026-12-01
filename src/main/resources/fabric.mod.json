@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "doorsurf",
+  "version": "${version}",
+  "name": "Door Surf",
+  "description": "A terceira porta vira prancha de surf: clique direito com uma porta de madeira na superfície da água.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.doorsurf.DoorSurf"],
+    "client": ["net.doorsurf.client.DoorSurfClient"]
+  },
+  "mixins": [
+    { "config": "doorsurf.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "shouldersurfing": "*"
+  }
+}

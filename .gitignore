@@ -1,0 +1,27 @@
+# Gradle / Loom
+.gradle/
+build/
+out/
+classes/
+
+# Minecraft de desenvolvimento (mundo de teste, logs, opções)
+run/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+bin/
+
+# Python (tools/compose_music.py)
+__pycache__/
+.venv/
+
+# SO
+.DS_Store
+Thumbs.db

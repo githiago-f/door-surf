@@ -1,0 +1,8 @@
+{
+  "music.door_ride": {
+    "subtitle": "subtitles.doorsurf.music.door_ride",
+    "sounds": [
+      { "name": "doorsurf:music/door_ride", "stream": true }
+    ]
+  }
+}

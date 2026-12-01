@@ -1,0 +1,17 @@
+{
+  "entity.doorsurf.door_board": "Door Board",
+  "category.doorsurf": "Door Surf",
+  "key.doorsurf.toggle_music": "Toggle board music",
+  "key.doorsurf.kickflip": "Kickflip (in the air)",
+  "message.doorsurf.music_on": "♪ Board music: on",
+  "message.doorsurf.music_off": "Board music: off",
+  "message.doorsurf.wipeout": "WIPEOUT!",
+  "message.doorsurf.combo_end": "Combo x%s finished: %s points",
+  "message.doorsurf.super_turbo": "SUPER TURBO!",
+  "hud.doorsurf.trick_meter": "Tricks",
+  "hud.doorsurf.heat": "Heat",
+  "message.doorsurf.board_broke": "Your board crashed and broke!",
+  "message.doorsurf.overheat": "The iron door is melting! Get off the lava!",
+  "message.doorsurf.melted": "The iron door melted!",
+  "subtitles.doorsurf.music.door_ride": "Board music plays"
+}

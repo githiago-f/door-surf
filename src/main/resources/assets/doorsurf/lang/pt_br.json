@@ -1,0 +1,17 @@
+{
+  "entity.doorsurf.door_board": "Prancha de Porta",
+  "category.doorsurf": "Door Surf",
+  "key.doorsurf.toggle_music": "Ligar/desligar música da prancha",
+  "key.doorsurf.kickflip": "Kickflip (no ar)",
+  "message.doorsurf.music_on": "♪ Música da prancha: ligada",
+  "message.doorsurf.music_off": "Música da prancha: desligada",
+  "message.doorsurf.wipeout": "CAIU! Wipeout!",
+  "message.doorsurf.combo_end": "Combo x%s finalizado: %s pontos",
+  "message.doorsurf.super_turbo": "SUPER TURBO!",
+  "hud.doorsurf.trick_meter": "Manobras",
+  "hud.doorsurf.heat": "Calor",
+  "message.doorsurf.board_broke": "A prancha bateu e quebrou!",
+  "message.doorsurf.overheat": "A porta de ferro está derretendo! Saia da lava!",
+  "message.doorsurf.melted": "A porta de ferro derreteu!",
+  "subtitles.doorsurf.music.door_ride": "Música da prancha toca"
+}
