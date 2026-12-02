@@ -1,10 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "doorsurf",
+  "id": "${id}",
   "version": "${version}",
-  "name": "Door Surf",
-  "description": "A terceira porta vira prancha de surf: clique direito com uma porta de madeira na superfície da água.",
+  "name": "${name}",
+  "description": "A terceira porta vira prancha de surf: água, lava e gelo, com manobras e combos.",
   "authors": [],
+  "contact": {
+    "sources": "https://github.com/githiago-f/door-surf",
+    "issues": "https://github.com/githiago-f/door-surf/issues"
+  },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
@@ -15,9 +19,9 @@
     { "config": "doorsurf.client.mixins.json", "environment": "client" }
   ],
   "depends": {
-    "fabricloader": ">=0.15.0",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
     "fabric-api": "*"
   },
   "suggests": {

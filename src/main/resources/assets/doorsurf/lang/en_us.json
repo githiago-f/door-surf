@@ -1,6 +1,7 @@
 {
   "entity.doorsurf.door_board": "Door Board",
   "category.doorsurf": "Door Surf",
+  "key.category.doorsurf.main": "Door Surf",
   "key.doorsurf.toggle_music": "Toggle board music",
   "key.doorsurf.kickflip": "Kickflip (in the air)",
   "message.doorsurf.music_on": "♪ Board music: on",

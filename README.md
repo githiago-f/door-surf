@@ -2,8 +2,23 @@
 
 > A receita de porta gera 3 portas, e portas duplas só usam 2. A terceira vira **prancha de surf**.
 
-Mod para **Minecraft 1.21.1 (Fabric)**. Requer o [Fabric API](https://modrinth.com/mod/fabric-api).
+Mod para **Minecraft 1.21 até 26.3 (Fabric)**. Requer o [Fabric API](https://modrinth.com/mod/fabric-api).
 Combina bem com mods de câmera sobre o ombro, como o Shoulder Surfing Reloaded.
+
+### Qual jar usar
+
+| Jar | Versões do Minecraft | Java |
+|---|---|---|
+| `doorsurf-<v>+1.21.1.jar` | 1.21 – 1.21.1 | 21 |
+| `doorsurf-<v>+1.21.3.jar` | 1.21.2 – 1.21.3 | 21 |
+| `doorsurf-<v>+1.21.4.jar` | 1.21.4 | 21 |
+| `doorsurf-<v>+1.21.5.jar` | 1.21.5 | 21 |
+| `doorsurf-<v>+1.21.8.jar` | 1.21.6 – 1.21.8 | 21 |
+| `doorsurf-<v>+1.21.10.jar` | 1.21.9 – 1.21.10 | 21 |
+| `doorsurf-<v>+1.21.11.jar` | 1.21.11 | 21 |
+| `doorsurf-<v>+26.1.2.jar` | 26.1 – 26.1.2 | 25 |
+| `doorsurf-<v>+26.2.jar` | 26.2 | 25 |
+| `doorsurf-<v>+26.3.jar` | 26.3 | 25 |
 
 ## Como usar
 
@@ -38,11 +53,29 @@ Clique direito na prancha para subir e Shift para descer. Ao subir, a câmera va
 
 ## Desenvolvimento
 
-Para rodar o Gradle você precisa de Java 25 ou mais novo, por causa do Fabric Loom 1.19. O mod em si é compilado para Java 21.
+O projeto usa o [Stonecutter](https://stonecutter.kikugie.dev/) para gerar um jar por versão do
+Minecraft a partir de um único código-fonte. O código usa os nomes oficiais da Mojang (na 26.1+ o jogo
+não é mais ofuscado). Trechos que mudam entre versões ficam em comentários condicionais:
+
+```java
+//? if <1.21.2 {
+this.spawnAtLocation(stack);
+//?} else
+/*this.spawnAtLocation(level, stack);*/
+```
+
+As versões ficam em `settings.gradle.kts`, e as dependências e faixas de compatibilidade de cada uma ficam em
+`stonecutter.properties.toml`.
+
+Para rodar o Gradle você precisa de Java 25 ou mais novo, por causa do Fabric Loom 1.19. O JDK de cada
+versão do jogo (21 ou 25) é baixado automaticamente.
 
 ```bash
-./scripts/run-client.sh   # compila e abre o Minecraft de teste (mundo em ./run)
-./scripts/build.sh        # gera build/libs/doorsurf-<versão>.jar
+./scripts/run-client.sh 26.3        # abre o Minecraft de teste numa versão (padrão: 1.21.1)
+./scripts/build.sh                  # gera os jars de todas as versões em build/libs/<versão do mod>/
+./scripts/build.sh 1.21.1 26.3      # só algumas versões
+./scripts/smoke-test.sh             # abre cada versão até o menu e verifica se o mod carrega sem erro
+./scripts/mcp.sh 26.3 net.minecraft.world.entity.Entity hurt   # mostra assinaturas de uma classe do jogo
 ```
 
 Para regerar a música (precisa de `numpy` e `soundfile`):

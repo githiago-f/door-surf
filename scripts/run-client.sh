@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Abre o Minecraft de desenvolvimento (Fabric 1.21.1) com o Door Surf carregado.
-#   ./scripts/run-client.sh            -> compila e abre o jogo
-#   ./scripts/run-client.sh --offline  -> idem, sem baixar nada (depois da 1a vez)
-# O mundo de teste e as opções ficam em ./run (ignorado pelo Git).
+# Abre o Minecraft de desenvolvimento com o Door Surf carregado.
+#   ./scripts/run-client.sh            -> 1.21.1
+#   ./scripts/run-client.sh 26.3       -> qualquer versão listada em settings.gradle.kts
+# O mundo de teste e as opções ficam em ./run (compartilhado entre versões; ignorado pelo Git).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+version="${1:-1.21.1}"
+shift || true
 
-# O Fabric Loom 1.19 precisa de Java 25+ para rodar o Gradle (o mod em si é compilado para Java 21).
+# O Fabric Loom 1.19 precisa de Java 25+ para rodar o Gradle.
+# O jogo roda com o JDK certo de cada versão (21 ou 25), baixado automaticamente pelo Gradle.
 java_major() { "$1" -version 2>&1 | sed -nE 's/.*version "([0-9]+).*/\1/p' | head -1; }
 
 if [[ -z "${JAVA_HOME:-}" ]]; then
@@ -25,4 +28,4 @@ if ! command -v "$JAVA_BIN" >/dev/null || (( $(java_major "$JAVA_BIN") < 25 )); 
 fi
 
 chmod +x ./gradlew
-exec ./gradlew runClient "$@"
+exec ./gradlew ":$version:runClient" "$@"

@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.doorsurf.mixin.client",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["BipedEntityModelMixin", "LivingEntityRendererMixin"],
+  "compatibilityLevel": "${java}",
+  "client": [${client_mixins}],
   "injectors": { "defaultRequire": 1 }
 }

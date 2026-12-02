@@ -1,6 +1,7 @@
 {
   "entity.doorsurf.door_board": "Prancha de Porta",
   "category.doorsurf": "Door Surf",
+  "key.category.doorsurf.main": "Door Surf",
   "key.doorsurf.toggle_music": "Ligar/desligar música da prancha",
   "key.doorsurf.kickflip": "Kickflip (no ar)",
   "message.doorsurf.music_on": "♪ Música da prancha: ligada",

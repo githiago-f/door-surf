@@ -9,78 +9,97 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+//? if <1.21.2 {
+import net.minecraft.world.InteractionResultHolder;
+//?} else {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+*///?}
 
 public class DoorSurf implements ModInitializer {
     public static final String MOD_ID = "doorsurf";
 
-    public static final EntityType<DoorBoardEntity> DOOR_BOARD = Registry.register(
-            Registries.ENTITY_TYPE,
-            Identifier.of(MOD_ID, "door_board"),
-            EntityType.Builder.<DoorBoardEntity>create(DoorBoardEntity::new, SpawnGroup.MISC)
-                    .dimensions(1.2f, 0.25f)
-                    .maxTrackingRange(10)
-                    .build("door_board"));
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
 
-    public static final Identifier DOOR_RIDE_ID = Identifier.of(MOD_ID, "music.door_ride");
-    public static final SoundEvent DOOR_RIDE_MUSIC =
-            Registry.register(Registries.SOUND_EVENT, DOOR_RIDE_ID, SoundEvent.of(DOOR_RIDE_ID));
+    public static final EntityType<DoorBoardEntity> DOOR_BOARD = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE,
+            id("door_board"),
+            EntityType.Builder.<DoorBoardEntity>of(DoorBoardEntity::new, MobCategory.MISC)
+                    .sized(1.2f, 0.25f)
+                    .clientTrackingRange(10)
+                    //? if <1.21.2 {
+                    .build("door_board"));
+                    //?} else
+                    /*.build(ResourceKey.create(Registries.ENTITY_TYPE, id("door_board"))));*/
+
+    public static final SoundEvent DOOR_RIDE_MUSIC = Registry.register(
+            BuiltInRegistries.SOUND_EVENT, id("music.door_ride"),
+            SoundEvent.createVariableRangeEvent(id("music.door_ride")));
 
     @Override
     public void onInitialize() {
         UseItemCallback.EVENT.register(DoorSurf::onUseItem);
         UseBlockCallback.EVENT.register(DoorSurf::onUseBlock);
 
-        PayloadTypeRegistry.playC2S().register(TrickStatePayload.ID, TrickStatePayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(WipeoutPayload.ID, WipeoutPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(BreakBoardPayload.ID, BreakBoardPayload.CODEC);
+        //? if <26.1 {
+        var serverbound = PayloadTypeRegistry.playC2S();
+        //?} else
+        /*var serverbound = PayloadTypeRegistry.serverboundPlay();*/
+        serverbound.register(TrickStatePayload.TYPE, TrickStatePayload.CODEC);
+        serverbound.register(WipeoutPayload.TYPE, WipeoutPayload.CODEC);
+        serverbound.register(BreakBoardPayload.TYPE, BreakBoardPayload.CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(TrickStatePayload.ID, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(TrickStatePayload.TYPE, (payload, context) -> {
             DoorBoardEntity board = riddenBoard(context.player(), payload.entityId());
             if (board != null) {
                 board.setSyncedTrickState(payload.spin(), payload.flip(), payload.kick(), payload.grab());
             }
         });
-        ServerPlayNetworking.registerGlobalReceiver(WipeoutPayload.ID, (payload, context) -> {
-            ServerPlayerEntity player = context.player();
+        ServerPlayNetworking.registerGlobalReceiver(WipeoutPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
             DoorBoardEntity board = riddenBoard(player, payload.entityId());
             if (board != null) {
                 board.setSyncedTrickState(0f, 0f, 0f, false);
                 player.stopRiding();
-                Vec3d look = Vec3d.fromPolar(0, board.getYaw());
-                player.setVelocity(look.x * 0.4, 0.3, look.z * 0.4);
-                player.velocityModified = true;
+                Vec3 look = Vec3.directionFromRotation(0, board.getYRot());
+                player.setDeltaMovement(look.x * 0.4, 0.3, look.z * 0.4);
+                //? if <26.3 {
+                player.hurtMarked = true;
+                //?} else
+                /*player.syncVelocity = true;*/
             }
         });
-        ServerPlayNetworking.registerGlobalReceiver(BreakBoardPayload.ID, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(BreakBoardPayload.TYPE, (payload, context) -> {
             DoorBoardEntity board = riddenBoard(context.player(), payload.entityId());
             if (board != null) {
                 board.breakBoard(true);
@@ -89,8 +108,8 @@ public class DoorSurf implements ModInitializer {
     }
 
     /** A prancha com esse id, só se o jogador for quem está pilotando (evita pacotes forjados). */
-    private static DoorBoardEntity riddenBoard(ServerPlayerEntity player, int entityId) {
-        Entity e = player.getWorld().getEntityById(entityId);
+    private static DoorBoardEntity riddenBoard(ServerPlayer player, int entityId) {
+        Entity e = player.level().getEntity(entityId);
         if (e instanceof DoorBoardEntity board && board.getControllingPassenger() == player) {
             return board;
         }
@@ -98,11 +117,11 @@ public class DoorSurf implements ModInitializer {
     }
 
     private static boolean isWoodenDoor(ItemStack stack) {
-        return stack.isIn(ItemTags.WOODEN_DOORS);
+        return stack.is(ItemTags.WOODEN_DOORS);
     }
 
     private static boolean isIronDoor(ItemStack stack) {
-        return stack.isOf(Items.IRON_DOOR);
+        return stack.is(Items.IRON_DOOR);
     }
 
     /**
@@ -110,68 +129,82 @@ public class DoorSurf implements ModInitializer {
      * porta de madeira → água, porta de ferro → lava.
      * Submerso, ou mirando um bloco sólido, a porta se comporta normalmente.
      */
-    private static TypedActionResult<ItemStack> onUseItem(PlayerEntity player, World world, Hand hand) {
-        ItemStack stack = player.getStackInHand(hand);
+    //? if <1.21.2 {
+    private static InteractionResultHolder<ItemStack> onUseItem(Player player, Level level, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        InteractionResult result = tryPlaceOnFluid(player, level, stack);
+        return result.consumesAction() ? InteractionResultHolder.sidedSuccess(stack, level.isClientSide())
+                : result == InteractionResult.FAIL ? InteractionResultHolder.fail(stack) : InteractionResultHolder.pass(stack);
+    }
+    //?} else {
+    /*private static InteractionResult onUseItem(Player player, Level level, InteractionHand hand) {
+        return tryPlaceOnFluid(player, level, player.getItemInHand(hand));
+    }
+    *///?}
+
+    private static InteractionResult tryPlaceOnFluid(Player player, Level level, ItemStack stack) {
         boolean wooden = isWoodenDoor(stack);
         boolean iron = isIronDoor(stack);
         if (!(wooden || iron) || player.isSpectator()) {
-            return TypedActionResult.pass(stack);
+            return InteractionResult.PASS;
         }
         TagKey<Fluid> fluid = iron ? FluidTags.LAVA : FluidTags.WATER;
-        if (player.isSubmergedIn(fluid)) {
-            return TypedActionResult.pass(stack);
+        if (player.isEyeInFluid(fluid)) {
+            return InteractionResult.PASS;
         }
 
-        Vec3d eye = player.getEyePos();
-        Vec3d end = eye.add(player.getRotationVec(1.0f).multiply(5.0));
-        BlockHitResult hit = world.raycast(new RaycastContext(
-                eye, end, RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.ANY, player));
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0f).scale(5.0));
+        BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
         if (hit.getType() != HitResult.Type.BLOCK) {
-            return TypedActionResult.pass(stack);
+            return InteractionResult.PASS;
         }
 
         BlockPos pos = hit.getBlockPos();
         // Precisa ser o fluido certo com a superfície exposta (o bloco acima não é o mesmo fluido).
-        if (!world.getFluidState(pos).isIn(fluid) || world.getFluidState(pos.up()).isIn(fluid)) {
-            return TypedActionResult.pass(stack);
+        if (!level.getFluidState(pos).is(fluid) || level.getFluidState(pos.above()).is(fluid)) {
+            return InteractionResult.PASS;
         }
-
-        Vec3d at = hit.getPos();
-        ActionResult result = spawnBoard(player, world, stack, at.x, pos.getY() + 0.9, at.z, iron);
-        return result.isAccepted() ? TypedActionResult.success(stack, world.isClient) : TypedActionResult.fail(stack);
+        Vec3 at = hit.getLocation();
+        return spawnBoard(player, level, stack, at.x, pos.getY() + 0.9, at.z, iron);
     }
 
     /**
      * Clique direito com uma porta em cima de gelo coloca a prancha (como o barco).
      * Shift + clique direito coloca a porta normalmente.
      */
-    private static ActionResult onUseBlock(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
-        ItemStack stack = player.getStackInHand(hand);
-        if (player.isSneaking() || player.isSpectator() || !(isWoodenDoor(stack) || isIronDoor(stack))) {
-            return ActionResult.PASS;
+    private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() || player.isSpectator() || !(isWoodenDoor(stack) || isIronDoor(stack))) {
+            return InteractionResult.PASS;
         }
-        if (hit.getSide() != Direction.UP || !world.getBlockState(hit.getBlockPos()).isIn(BlockTags.ICE)) {
-            return ActionResult.PASS;
+        if (hit.getDirection() != Direction.UP || !level.getBlockState(hit.getBlockPos()).is(BlockTags.ICE)) {
+            return InteractionResult.PASS;
         }
-        Vec3d at = hit.getPos();
-        return spawnBoard(player, world, stack, at.x, at.y, at.z, isIronDoor(stack));
+        Vec3 at = hit.getLocation();
+        return spawnBoard(player, level, stack, at.x, at.y, at.z, isIronDoor(stack));
     }
 
-    private static ActionResult spawnBoard(PlayerEntity player, World world, ItemStack stack,
-                                           double x, double y, double z, boolean iron) {
-        DoorBoardEntity board = new DoorBoardEntity(DOOR_BOARD, world);
-        board.refreshPositionAndAngles(x, y, z, player.getYaw(), 0.0f);
+    private static InteractionResult spawnBoard(Player player, Level level, ItemStack stack,
+                                                double x, double y, double z, boolean iron) {
+        DoorBoardEntity board = new DoorBoardEntity(DOOR_BOARD, level);
+        board.setPos(x, y, z);
+        board.setYRot(player.getYRot());
+        board.yRotO = player.getYRot();
         board.setDoorStack(stack.copyWithCount(1));
-        if (!world.isSpaceEmpty(board, board.getBoundingBox())) {
-            return ActionResult.FAIL;
+        if (!level.noCollision(board, board.getBoundingBox())) {
+            return InteractionResult.FAIL;
         }
-        if (!world.isClient) {
-            world.spawnEntity(board);
-            SoundEvent sound = iron ? SoundEvents.BLOCK_LAVA_POP : SoundEvents.ENTITY_GENERIC_SPLASH;
-            world.playSound(null, x, y, z, sound, SoundCategory.PLAYERS, 0.5f, 1.2f);
-            world.emitGameEvent(player, GameEvent.ENTITY_PLACE, new Vec3d(x, y, z));
-            stack.decrementUnlessCreative(1, player);
+        if (!level.isClientSide()) {
+            level.addFreshEntity(board);
+            SoundEvent sound = iron ? SoundEvents.LAVA_POP : SoundEvents.GENERIC_SPLASH;
+            level.playSound(null, x, y, z, sound, SoundSource.PLAYERS, 0.5f, 1.2f);
+            level.gameEvent(player, GameEvent.ENTITY_PLACE, new Vec3(x, y, z));
+            stack.consume(1, player);
         }
-        return world.isClient ? ActionResult.SUCCESS : ActionResult.CONSUME;
+        //? if <1.21.2 {
+        return InteractionResult.sidedSuccess(level.isClientSide());
+        //?} else
+        /*return InteractionResult.SUCCESS;*/
     }
 }

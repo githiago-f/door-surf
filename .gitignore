@@ -7,6 +7,11 @@ classes/
 # Minecraft de desenvolvimento (mundo de teste, logs, opções)
 run/
 
+# Stonecutter: código gerado e builds por versão
+versions/*/build/
+versions/*/.gradle/
+.kotlin/
+
 # IDEs
 .idea/
 *.iml
